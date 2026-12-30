@@ -1,0 +1,41 @@
+services:
+  studio:
+    build:
+      context: .
+      args:
+        INSTALL_DIFFUSION: "${INSTALL_DIFFUSION:-0}"
+        TORCH_INDEX: "${TORCH_INDEX:-cu128}"
+    ports: ["127.0.0.1:7860:7860"]
+    environment:
+      DEPLOYMENT_MODE: cloud
+      OFFLINE_MODE: "true"
+      STUDIO_USERNAME: "${STUDIO_USERNAME:?Set STUDIO_USERNAME}"
+      STUDIO_PASSWORD: "${STUDIO_PASSWORD:?Set STUDIO_PASSWORD}"
+    volumes:
+      - ./models:/studio/models
+      - ./outputs:/studio/outputs
+      - ./projects:/studio/projects
+  gpu:
+    profiles: [gpu]
+    build:
+      context: .
+      args:
+        INSTALL_DIFFUSION: "1"
+        TORCH_INDEX: "${TORCH_INDEX:-cu128}"
+    command: ["uvicorn","api:app","--host","0.0.0.0","--port","7861"]
+    ports: ["127.0.0.1:7861:7861"]
+    environment:
+      DEPLOYMENT_MODE: cloud
+      OFFLINE_MODE: "true"
+      BACKEND_TOKEN: "${BACKEND_TOKEN:?Set BACKEND_TOKEN}"
+    volumes:
+      - ./models:/studio/models
+      - ./outputs:/studio/outputs
+      - ./projects:/studio/projects
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "Scene": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "duration": {
+          "default": 5,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Duration",
+          "type": "number"
+        },
+        "camera": {
+          "default": "static",
+          "enum": [
+            "pan",
+            "zoom",
+            "static",
+            "dolly"
+          ],
+          "title": "Camera",
+          "type": "string"
+        },
+        "character_tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Character Tags",
+          "type": "array"
+        },
+        "style": {
+          "default": "original 2D cel-shaded anime, clean ink outlines, expressive eyes, hand-painted backgrounds, cinematic lighting",
+          "title": "Style",
+          "type": "string"
+        },
+        "dialogue": {
+          "default": "",
+          "title": "Dialogue",
+          "type": "string"
+        },
+        "voice": {
+          "default": "af_heart",
+          "title": "Voice",
+          "type": "string"
+        },
+        "motion_intensity": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Motion Intensity",
+          "type": "number"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "negative_prompt": {
+          "default": "jitter, flicker, extra limbs, malformed hands, inconsistent face, photorealism, CGI, 3D render, text, watermark",
+          "title": "Negative Prompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "title": "Scene",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "hashtags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Hashtags",
+      "type": "array"
+    },
+    "aspect_ratio": {
+      "default": "9:16",
+      "enum": [
+        "9:16",
+        "16:9"
+      ],
+      "title": "Aspect Ratio",
+      "type": "string"
+    },
+    "fps": {
+      "default": 30,
+      "enum": [
+        24,
+        30,
+        60
+      ],
+      "title": "Fps",
+      "type": "integer"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/Scene"
+      },
+      "maxItems": 48,
+      "minItems": 1,
+      "title": "Scenes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "scenes"
+  ],
+  "title": "Storyboard",
+  "type": "object"
+}

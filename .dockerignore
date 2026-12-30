@@ -1,0 +1,13 @@
+.git
+.venv*
+venvs
+models
+outputs
+projects
+.env
+client_secret*.json
+token.json
+__pycache__
+*.mp4
+*.safetensors
+*.gguf

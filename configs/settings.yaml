@@ -1,0 +1,6 @@
+# UI defaults; active environment settings are in .env.
+deployment_mode: local
+offline_mode: true
+gpu_workers: 1
+export_aspect: "9:16"
+export_fps: 30

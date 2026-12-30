@@ -1,0 +1,9 @@
+# Install hardware-compatible torch / torchvision separately first.
+diffusers>=0.35,<1
+transformers>=4.51,<6
+accelerate>=1.4,<2
+safetensors>=0.5,<1
+sentencepiece>=0.2,<1
+protobuf>=5,<8
+peft>=0.15,<1
+imageio[ffmpeg]>=2.37,<3

@@ -1,0 +1,17 @@
+:root { --forge-accent: #8b7cf7; }
+.gradio-container { max-width: 1440px !important; margin:auto!important; background:#10131e!important; }
+body {background:#10131e!important;}
+#hero {border:1px solid #393650; padding:27px 32px; margin:8px 0 16px; border-radius:24px; color:#f3eeff;
+background:radial-gradient(ellipse at 90% 0%,#463263 0%,transparent 58%),linear-gradient(125deg,#191f32,#24243a);
+box-shadow:0 20px 50px #0003; overflow:hidden; position:relative;}
+#hero h1 {font-size:clamp(30px,5vw,52px);line-height:1.05; letter-spacing:-2px;font-weight:850;color:white;margin:8px 0 12px;}
+#hero .accent{color:#b8a7ff;} #hero p{color:#c4c8dc;max-width:650px;}
+#hero .micro{letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:#c2b0ff;}
+#hero .chip{display:inline-block;border-radius:20px;padding:5px 12px;font-size:12px;margin:0 7px 7px 0;background:#ffffff12;border:1px solid #ffffff1f;}
+#hero .signal{width:8px;height:8px;display:inline-block;background:#7dd3aa;border-radius:999px;box-shadow:0 0 10px #7dd3aa;margin-right:7px;animation:pulse 2.4s infinite;}
+@keyframes pulse{50%{opacity:.5;box-shadow:0 0 18px #7dd3aa;}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;}}
+button.primary {background:linear-gradient(110deg,#6656d8,#9771eb)!important;color:white!important;border:0!important;box-shadow:0 3px 18px #7553ec33;}
+button:hover {filter:brightness(1.06)}
+.tabs {border-radius:16px!important;}
+#workflow .step{border-left:2px solid #8b7cf7;padding:8px 14px;margin:10px 0;}

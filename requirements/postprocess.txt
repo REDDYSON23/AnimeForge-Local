@@ -1,0 +1,2 @@
+# RIFE and Real-ESRGAN use official separate ncnn-vulkan executables.
+# FFmpeg and FFprobe are system executables, not pip packages.

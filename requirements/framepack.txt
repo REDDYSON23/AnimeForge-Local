@@ -1,0 +1,2 @@
+# Client only. Install official FramePack in a separate environment.
+gradio-client==1.14.0

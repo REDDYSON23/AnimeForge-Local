@@ -1,0 +1,3 @@
+shorts: {width: 1080, height: 1920, fps: 30, margin_bottom: 180}
+landscape: {width: 1280, height: 720, fps: 30, margin_bottom: 65}
+high_motion: {fps: 60}

@@ -1,0 +1,2 @@
+# LTX pipeline runs in its own upstream uv environment. See README.
+# No additional client dependencies are required.

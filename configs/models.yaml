@@ -1,0 +1,6 @@
+models:
+  flux: {repo: black-forest-labs/FLUX.1-schnell, directory: flux, license: Apache-2.0}
+  wan: {repo: Wan-AI/Wan2.2-TI2V-5B-Diffusers, directory: wan, license: Apache-2.0}
+  wan-official: {repo: Wan-AI/Wan2.2-TI2V-5B, directory: wan-official, license: Apache-2.0}
+  kokoro: {repo: hexgrad/Kokoro-82M, directory: kokoro, license: Apache-2.0}
+  ltx: {repo: Lightricks/LTX-2.5, directory: ltx, license: LTX-2.x-community, opt_in: true}
