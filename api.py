@@ -61,7 +61,7 @@ async def store_image(file):
 
 @app.post("/render")
 async def render(prompt:str=Form(""),start:UploadFile|None=File(None),end:UploadFile|None=File(None),
-                 backend:Literal["cpu_motion","wan","wan-official","framepack","ltx"]=Form("cpu_motion"),
+                 backend:Literal["cpu_storybook","cpu_motion","wan","wan-official","framepack","ltx"]=Form("cpu_motion"),
                  aspect:Literal["9:16","16:9"]=Form("9:16"),seconds:float=Form(5),fps:int=Form(24),
                  seed:int=Form(42),steps:int=Form(25),cfg:float=Form(5),motion:float=Form(.5),
                  camera:Literal["static","pan","zoom","dolly"]=Form("zoom"),

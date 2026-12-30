@@ -35,7 +35,7 @@ VIDEO = {".mp4", ".webm", ".mov", ".mkv", ".avi"}
 AUDIO = {".wav", ".mp3", ".flac", ".m4a", ".aac", ".ogg"}
 APPROVED = IMAGE | VIDEO | AUDIO | {".srt", ".json"}
 ASPECT = Literal["9:16", "16:9"]
-BACKEND = Literal["cpu_motion", "wan", "wan-official", "framepack", "ltx"]
+BACKEND = Literal["cpu_storybook", "cpu_motion", "wan", "wan-official", "framepack", "ltx"]
 OFFLOAD = Literal["sequential", "group", "model", "none"]
 QUANT = Literal["none", "int4", "int8", "fp8"]
 MAX_INPUT_BYTES = 1024**3
@@ -219,6 +219,7 @@ class Connector:
         snapshot=detect_hardware()
         return {"hardware":snapshot,"recommended_preset":select_preset(snapshot),
                 "render_enabled":self.render_enabled,"offline_engine":OFFLINE,
+                "cpu_storybook":{"available":snapshot["ffmpeg"] and snapshot["ffprobe"],"requires_models":False,"requires_reference":False,"description":"Original template-based motion comics with captions; not neural animation."},
                 "models":{name:{"weights_present":meta["weights_present"],"license":meta["license"]} for name,meta in model_status().items()},
                 "privacy":"Only explicit inbox assets and connector-created outputs are accessible. No file bytes, credentials or unrelated project paths are returned."}
 

@@ -18,6 +18,7 @@ from modules.stitcher import stitch, export_storyboard
 from modules.project_manager import save_project, load_project, list_projects
 from modules.project_pipeline import prepare_keyframes, render_approved
 from modules.output_watcher import list_outputs
+from modules.storybook import export_storybook
 from modules.remote import remote_render
 
 def guarded(fn):
@@ -63,8 +64,31 @@ def create_app():
                     gr.Markdown("### Saved projects")
                     projects=gr.Dataframe(headers=["Project ID","Title"],value=refresh_projects(),interactive=False)
                     gr.Button("Refresh projects").click(refresh_projects,outputs=projects)
-                    gr.Markdown("**Workflow:** Director → approve Keyframes → Animation → Enhancement → Audio → Export. Start with CPU camera motion if CUDA is unavailable.")
-                    gr.Markdown("Models and engines are installed separately. CPU camera motion animates a still image; it is not generative motion. No dummy AI results are produced.")
+                    gr.Markdown("**Workflow:** Director → approve Keyframes → Animation → Enhancement → Audio → Export. Start with the CPU Storybook tab if CUDA is unavailable.")
+                    gr.Markdown("CPU Storybook creates original illustrated motion comics without model downloads. CPU camera motion animates an imported still. Neither is neural video.")
+        with gr.Tab("CPU Storybook"):
+            gr.Markdown("### Make an illustrated video without a GPU")
+            gr.Markdown("Local, model-free, template-based 2D art and movement. No assets required. For detailed anime artwork or custom character likenesses, import your own images and use CPU camera motion.")
+            with gr.Row():
+                with gr.Column():
+                    cpu_title=gr.Textbox(label="Title",value="The Secret Between Us")
+                    cpu_story=gr.Textbox(label="Story (one scene per line)",lines=6,value="Arjun leaves a paper crane on Meera's library desk.\nMeera smiles at the anonymous love note.\nA paper crane falls from Arjun's notebook, revealing his secret.\nMeera shares her umbrella in the rain.")
+                    cpu_json=gr.Textbox(label="Or paste storyboard JSON (takes priority over story text)",lines=6)
+                    cpu_aspect=gr.Radio(["16:9","9:16"],value="16:9",label="Aspect ratio")
+                    cpu_sec=gr.Slider(3,10,6,step=1,label="Seconds per scene (story text mode)")
+                    cpu_fps=gr.Radio([24,30],value=30,label="FPS (story text mode)")
+                    cpu_captions=gr.Checkbox(value=True,label="Use scene descriptions when dialogue is absent")
+                    cpu_burn=gr.Checkbox(value=True,label="Burn captions into video")
+                    cpu_render=gr.Button("Render full CPU storybook",variant="primary")
+                with gr.Column():
+                    cpu_video=gr.Video(label="Rendered motion comic")
+                    cpu_download=gr.File(label="MP4 + SRT + storyboard JSON",file_count="multiple")
+                    cpu_summary=gr.Textbox(label="Export result",interactive=False)
+            def cpu_ui(title,story,pasted,aspect,seconds,fps,describe,burn,progress=gr.Progress()):
+                b=parse_storyboard(pasted) if pasted.strip() else manual_director(story,aspect,int(seconds)).model_copy(update={"title":title.strip()[:100] or "Untitled story","fps":int(fps)})
+                files=export_storybook(b,describe,burn,prog(progress))
+                return files[0],list(files),"Model-free illustrated MP4 saved locally. "+str(round(sum(s.duration for s in b.scenes),2))+" seconds planned."
+            cpu_render.click(guarded(cpu_ui),[cpu_title,cpu_story,cpu_json,cpu_aspect,cpu_sec,cpu_fps,cpu_captions,cpu_burn],[cpu_video,cpu_download,cpu_summary])
         with gr.Tab("01 · Scene Director"):
             with gr.Row():
                 with gr.Column():
@@ -89,7 +113,7 @@ def create_app():
                 with gr.Column():
                     kp=gr.Textbox(label="Keyframe prompt",value=Style,lines=4)
                     kr=gr.Image(type="filepath",label="Reference image (optional for FLUX)")
-                    km=gr.Radio(["import","flux"],value="import",label="Image backend")
+                    km=gr.Radio(["import","storybook","flux"],value="storybook" if not initial["gpu"] else "import",label="Image backend")
                     ka=gr.Radio(["9:16","16:9"],value="9:16",label="Aspect")
                     ks=gr.Number(value=42,precision=0,label="Locked seed")
                     kq=gr.Dropdown(["none","int4","int8","fp8","gguf"],value="none",label="Weight quantization (optional)")
@@ -123,7 +147,7 @@ def create_app():
                     astart=gr.Image(type="filepath",label="Start frame")
                     aend=gr.Image(type="filepath",label="End frame (LTX / compatible Wan / CPU)")
                     gr.Button("Use approved keyframe").click(lambda x:x,kresult,astart)
-                    backend=gr.Dropdown(["cpu_motion","wan","wan-official","framepack","ltx"],value="cpu_motion",label="Rendering engine")
+                    backend=gr.Dropdown(["cpu_storybook","cpu_motion","wan","wan-official","framepack","ltx"],value=initial["backend"],label="Rendering engine")
                     aa=gr.Radio(["9:16","16:9"],value="9:16",label="Aspect")
                     with gr.Row():
                         ad=gr.Slider(1,30,5,step=.5,label="Duration (sec)")
@@ -145,7 +169,7 @@ def create_app():
                 with gr.Column():
                     rendered=gr.Video(label="Rendered clip",height=500)
                     render_file=gr.File(label="Clip download")
-                    gr.Markdown("Wan official uses its native size and default negative prompt. FramePack uses start-image conditioning and its own native dimensions and duration. Distilled LTX has a fixed sampling schedule. CPU mode animates the camera only. Model installations and GPU capability determine availability.")
+                    gr.Markdown("Wan official uses its native size and default negative prompt. FramePack uses start-image conditioning and its own native dimensions and duration. Distilled LTX has a fixed sampling schedule. CPU camera motion animates an existing still; CPU Storybook draws its own original templates. Model installations and GPU capability determine availability.")
             def animate_ui(prompt,start,end,b,aspect,duration,fps,seed,steps,cfg,motion,camera,negative,quant,off,gguf,review,remote,low,count,progress=gr.Progress()):
                 if low and off=="none":
                     off="sequential"

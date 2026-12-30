@@ -11,6 +11,11 @@ def keyframe(prompt, aspect, seed=42, reference=None, mode="flux", lora=None,
              commercial_review=False, gguf=None, progress=None):
     w,h = (576,1024) if aspect=="9:16" else (1024,576)
     target = output_file("keyframes", ".png")
+    if mode=="storybook":
+        if reference:
+            raise ValueError("Storybook draws its own cast; choose import for a reference image.")
+        from engines.storybook_engine import keyframe as draw_keyframe
+        return draw_keyframe(prompt,aspect,seed,target)
     if mode=="import":
         if not reference:
             raise ValueError("Upload a reference image.")

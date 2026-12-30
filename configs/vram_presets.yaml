@@ -1,5 +1,5 @@
 presets:
-  cpu_only: {gpu: false, backend: cpu_motion, low_vram: false, width: 384, height: 672, offload: none, quantization: none}
+  cpu_only: {gpu: false, backend: cpu_storybook, low_vram: false, width: 540, height: 960, offload: none, quantization: none}
   ultra_safe_6gb: {gpu: true, backend: framepack, low_vram: true, width: 384, height: 672, offload: sequential, quantization: int4, recommended_ram_gb: 32}
   balanced_8gb: {gpu: true, backend: framepack, low_vram: true, width: 480, height: 832, offload: group, quantization: int8, recommended_ram_gb: 32}
   advanced_12gb: {gpu: true, backend: wan, low_vram: true, width: 576, height: 1024, offload: model, quantization: int8, recommended_ram_gb: 32}

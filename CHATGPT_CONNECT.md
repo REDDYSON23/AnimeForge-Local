@@ -30,7 +30,7 @@ This installs the base Python web application plus the official MCP SDK into the
 Expected message:
 
 ```text
-MCP connection OK — 18 tools discovered; read-only mode.
+MCP connection OK — 19 tools discovered; read-only mode.
 Ready for an authorized Secure MCP Tunnel.
 ```
 
@@ -158,3 +158,25 @@ Generated assets are copied into `outputs/mcp/` with unique names. Open the fold
 - **Connector restarted:** Job state is in memory and resets when the stdio process ends. Completed output files remain. A running job is not guaranteed to survive a stopped tunnel process. Keep it running until the output is complete.
 - **GPU jobs concurrent:** Studio processes use a shared project-folder GPU lock; a separate upstream FramePack service can retain memory independently.
 - **Local tests vs live connection:** The CI verifies MCP protocol discovery, permission enforcement, safe paths and a real CPU-generated video. The secure tunnel itself must be configured and tested on your machine; no test validates your specific GPU/remote account.
+
+## CPU Storybook upgrade for an already connected Windows laptop
+
+No new tunnel or model download is required. Stop the running tunnel with **Ctrl+C**, keep the same PowerShell window (so its restricted key remains in memory), and update your checkout:
+
+```powershell
+cd C:\Users\rajug\AnimeForge-Local
+git pull --ff-only
+.venv\Scripts\python.exe scripts\test_mcp_connection.py
+```
+
+Use your own checkout path if different. The smoke test is read-only; it should discover 19 tools. Restart the existing tunnel with a per-run stdio command override. The downloaded executable path is an example; use the actual extracted full client:
+
+```powershell
+$tunnelExe = "C:\Users\rajug\Downloads\tunnel-client-v0.0.23-windows-amd64\tunnel-client.exe"
+$command = "C:/Users/rajug/AnimeForge-Local/.venv/Scripts/python.exe -u C:/Users/rajug/AnimeForge-Local/mcp_server.py --enable-render"
+& $tunnelExe run --profile animeforge --mcp-command $command
+```
+
+If the runtime key is no longer in the current shell, enter it through the secure PowerShell prompt from section 4. Do not paste the key as a literal command argument or into a screenshot. Explicitly adding `--enable-render` allows the connector to write new local media only within its existing asset boundaries; the assistant must still ask for approval before each render/export. Omit that flag to return to read-only.
+
+Refresh the plugin connection/tool list in ChatGPT after this update, then select AnimeForge Local in a new chat and ask it to call `studio_status`. It must report `render_enabled: true` and `cpu_storybook.available: true`. Ask it to render a validated storyboard with `render_storybook`, approve the media job, then poll its status. Finished MP4, SRT (when captions exist), and storyboard JSON are in `outputs/mcp/`. This backend uses original template-based motion comic art and does not install or imitate a neural video model.

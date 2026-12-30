@@ -58,6 +58,14 @@ python app.py
 6. Export Manager stitches ordered clips at 1080×1920 or 1280×720, 24/30/60 FPS, with cut, crossfade, or an animated slide (whip-style approximation). In storyboard export, dialogue timings follow actual clip lengths and transition overlaps.
 7. Preview and download from the Output Folder list. The stored clips and project manifest allow batch animation to resume when the storyboard, input still and preset remain unchanged.
 
+## CPU Storybook — no model downloads, no CUDA
+
+For an Intel Iris Xe / AMD integrated GPU or CPU-only laptop with 16 GB RAM, use the **CPU Storybook** tab. Enter a story (one scene per line) or paste a complete storyboard JSON. Click **Render full CPU storybook**. The pipeline uses original, reusable hand-coded 2D character art, setting templates, blinking, bobbing, moving paper-crane props, rain, camera motion, and captions. It creates a real 1280×720 or 1080×1920 H.264 MP4 plus SRT and storyboard JSON. It does not require Torch, diffusion weights, or a reference image.
+
+This is an illustrated **motion comic**, not arbitrary text-to-video generation. The fixed stylized cast and template choices are limited; it does not reproduce a supplied character likeness or faithfully animate every event in an arbitrary prompt. For custom artwork, use imported still images and CPU camera motion. For full neural motion use a separately installed supported GPU engine. Exporting at a higher resolution upscales the native 960×540 or 540×960 artwork; 60 fps exports resample 30 fps frames. Rendering is sequential, streaming frames rather than buffering entire videos. Output includes captions without speech/music by default; you can mix approved local audio afterward using the existing audio studio.
+
+From ChatGPT, the **render_storybook** tool can render a validated complete storyboard in one queued operation (12 scenes / 120 seconds maximum), with user confirmation and local render opt-in. See [CHATGPT_CONNECT.md](CHATGPT_CONNECT.md) for the upgrade and secure connection.
+
 ## Connect the studio to ChatGPT (optional)
 
 AnimeForge now includes a private MCP stdio connector. Follow [CHATGPT_CONNECT.md](CHATGPT_CONNECT.md) for Windows installation, a read-only protocol smoke test, and OpenAI Secure MCP Tunnel registration. The connector is off by default and does not expose an HTTP port. It provides local storyboard, approved-asset, rendering, audio, subtitle and export tools. Models and output media remain on your computer; a connected ChatGPT session necessarily uses the internet for tool requests and responses.

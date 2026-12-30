@@ -3,7 +3,7 @@ from modules.media import ffmpeg, video_info, encode_options, emit
 from modules.project_manager import output_file
 from modules.memory_manager import gpu_stage
 from modules.validators import Negative
-from engines import cpu_motion_engine, wan_engine, framepack_engine, ltx_engine
+from engines import storybook_engine, cpu_motion_engine, wan_engine, framepack_engine, ltx_engine
 
 BACKENDS={"wan":wan_engine,"wan-official":wan_engine,"framepack":framepack_engine,"ltx":ltx_engine}
 
@@ -23,6 +23,10 @@ def animate(prompt, start=None, end=None, backend="cpu_motion", aspect="9:16", s
     if offload in {"model","none"} and backend!="cpu_motion":
         w,h=(576,1024) if aspect=="9:16" else (1024,576)
     target=output_file("raw_clips",".mp4")
+    if backend=="cpu_storybook":
+        if start or end:
+            raise ValueError("CPU Storybook draws its own cast. Use CPU camera motion for reference images.")
+        return storybook_engine.animate(prompt,target,aspect,seconds,fps,seed,camera,motion,progress)
     if backend=="cpu_motion":
         return cpu_motion_engine.animate(start,target,w,h,seconds,fps,camera,motion,end,progress)
     if backend not in BACKENDS:

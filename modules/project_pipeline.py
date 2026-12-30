@@ -30,6 +30,8 @@ def prepare_keyframes(board,reference=None,mode="flux",quantization="none",offlo
     return pid,frames
 
 def render_approved(board,frames,backend="cpu_motion",project_id=None,quantization="none",offload="model",review=False,progress=None):
+    if backend=="cpu_storybook":
+        raise ValueError("Use the CPU Storybook tab to render a complete illustrated storyboard; approved image batches require CPU camera motion or a compatible neural backend.")
     if not frames or len(frames) not in {1,len(board.scenes)}:
         raise ValueError("Provide one shared approved image or exactly one approved image per scene.")
     pid=save_project(board,project_id or None)

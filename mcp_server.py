@@ -29,7 +29,7 @@ def create_server(connector: Connector) -> FastMCP:
         "Use exact asset IDs returned by the tools; never accept arbitrary local paths. "
         "Ask the user to approve each new media render/export before using confirmed=true. "
         "Return job IDs, then poll job_status in a later tool call; do not wait for a large render within the first call. "
-        "CPU motion is camera motion, not neural animation. GPU model inference depends on the local installation. "
+        "CPU Storybook draws and animates original template-based illustrations without models or assets; prefer render_storybook for CPU-only story ideas. CPU camera motion animates an existing still. Neither is neural animation. GPU model inference needs installed weights. "
         "File locations are relative to the user's AnimeForge folder. No upload or other external actions are exposed."
     ))
 
@@ -69,10 +69,10 @@ def create_server(connector: Connector) -> FastMCP:
         return connector.save_board(storyboard,confirmed)
 
     @mcp.tool(annotations=WRITE)
-    def prepare_keyframe(prompt:Text, aspect:ASPECT="9:16", mode:Literal["import","flux"]="import",
+    def prepare_keyframe(prompt:Text, aspect:ASPECT="9:16", mode:Literal["import","storybook","flux"]="import",
                          reference_id:str|None=None, seed:Seed=42, quantization:QUANT="none",
                          offload:OFFLOAD="model", confirmed:bool=False) -> dict[str, Any]:
-        """Prepare an approved local reference image or use installed FLUX to generate a new keyframe. Returns an immediate job ID. Requires approval."""
+        """Prepare an approved reference, draw a model-free Storybook keyframe, or use installed FLUX. Returns an immediate job ID. Requires approval."""
         connector.require_render(confirmed)
         reference=connector.assets.resolve(reference_id,IMAGE) if reference_id else None
         if mode=="import" and reference is None:
@@ -89,7 +89,7 @@ def create_server(connector: Connector) -> FastMCP:
                     camera:Literal["static","pan","zoom","dolly"]="zoom", motion:Motion=.5,negative:str=Negative,
                     quantization:QUANT="none",offload:OFFLOAD="model",license_review:bool=False,
                     confirmed:bool=False) -> dict[str, Any]:
-        """Queue one original animation clip, 1–10 seconds. CPU motion requires a still and creates camera motion only. Wan/FramePack/LTX require installed weights. End conditioning is backend-dependent. Requires user approval."""
+        """Queue one original animation clip, 1–10 seconds. CPU Storybook draws an original animated illustrated scene without weights; CPU motion requires a still and creates camera motion only. Wan/FramePack/LTX require installed weights. End conditioning is backend-dependent. Requires user approval."""
         connector.require_render(confirmed)
         start=connector.assets.resolve(start_id,IMAGE) if start_id else None
         end=connector.assets.resolve(end_id,IMAGE) if end_id else None
@@ -100,6 +100,15 @@ def create_server(connector: Connector) -> FastMCP:
         return connector.jobs.submit("Animation: "+backend,lambda progress:animate(prompt,
                     str(start) if start else None,str(end) if end else None,backend,aspect,seconds,fps,seed,steps,cfg,
                     motion,camera,negative,quantization,offload,None,license_review,progress=progress))
+
+    @mcp.tool(annotations=WRITE)
+    def render_storybook(storyboard:dict[str,Any], caption_descriptions:bool=True,
+                         burn:bool=True, confirmed:bool=False) -> dict[str,Any]:
+        """Render an entire original illustrated motion comic directly from storyboard JSON, without a GPU, models, or images. Includes a real MP4 and timed SRT captions. Template-based cast and motion, not neural video. Requires explicit user approval."""
+        connector.require_render(confirmed)
+        board=connector.board(storyboard)
+        from modules.storybook import export_storybook
+        return connector.jobs.submit("CPU Storybook export",lambda progress:export_storybook(board,caption_descriptions,burn,progress))
 
     @mcp.tool(annotations=WRITE)
     def enhance_clip(video_id:str, aspect:ASPECT="9:16", fps:Literal[30,60]=30,

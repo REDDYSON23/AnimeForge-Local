@@ -58,7 +58,8 @@ def test_stdio_actual_protocol(tmp_path):
             async with ClientSession(reader,writer) as session:
                 await session.initialize()
                 tools=(await session.list_tools()).tools
-                assert len(tools)>=14
+                assert len(tools)>=19
+                assert any(t.name=="render_storybook" for t in tools)
                 assert next(t for t in tools if t.name=="studio_status").annotations.readOnlyHint is True
                 assert next(t for t in tools if t.name=="render_clip").annotations.readOnlyHint is False
                 info=await session.call_tool("studio_status",{})
@@ -94,4 +95,17 @@ def test_stdio_actual_protocol(tmp_path):
                 from modules.media import video_info
                 path=tmp_path/"output"/"mcp"/mp4["filename"]
                 assert video_info(path)["duration"]>=.9
+                storyboard.structuredContent["scenes"][0]["duration"]=1
+                denied=await session.call_tool("render_storybook",{"storyboard":storyboard.structuredContent})
+                assert denied.isError
+                rendered=await session.call_tool("render_storybook",{"storyboard":storyboard.structuredContent,"confirmed":True})
+                assert not rendered.isError,rendered.content
+                deadline=time.monotonic()+45
+                while time.monotonic()<deadline:
+                    status=(await session.call_tool("job_status",{"job_id":rendered.structuredContent["job_id"]})).structuredContent
+                    if status["state"] in {"failed","completed"}:
+                        break
+                    await asyncio.sleep(.2)
+                assert status["state"]=="completed",status
+                assert {a["kind"] for a in status["artifacts"]}=={"video","subtitle","storyboard"}
     asyncio.run(run())
