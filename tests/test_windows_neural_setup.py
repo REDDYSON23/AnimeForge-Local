@@ -9,7 +9,7 @@ from scripts import install_sd_cli_windows as installer
 
 
 def asset():
-    name = "sd-master-400a530-bin-win-avx2-x64.zip"
+    name = "sd-master-400a530-bin-win-cpu-x64.zip"
     return {"name": name, "state": "uploaded", "browser_download_url": installer.DOWNLOAD_PREFIX + name,
             "size": 6, "digest": "sha256:" + hashlib.sha256(b"sample").hexdigest()}
 
@@ -19,14 +19,19 @@ def release(*assets):
 
 
 def test_selects_only_pinned_cpu_asset():
-    cpu = asset()
-    cuda = {**cpu, "name": "sd-master-400a530-bin-win-cuda-x64.zip"}
+    # Real published metadata from the pinned upstream release, not a guessed name.
+    cpu = {"name": "sd-master-400a530-bin-win-cpu-x64.zip", "state": "uploaded",
+           "size": 21088491,
+           "digest": "sha256:3e33a8c40f7527dcf2a9e0942f44df200529badc1ba7e747c3bc023dcd7e4be0",
+           "browser_download_url": installer.DOWNLOAD_PREFIX + "sd-master-400a530-bin-win-cpu-x64.zip"}
+    cuda = {**cpu, "name": "sd-master-400a530-bin-win-cuda12-x64.zip"}
     assert installer.choose_asset(release(cuda, cpu)) == cpu
     with pytest.raises(RuntimeError, match="uniquely"):
         installer.choose_asset(release(cuda))
     with pytest.raises(RuntimeError, match="uniquely"):
         installer.choose_asset(release(cpu, cpu))
-    for change in ({"digest": None}, {"browser_download_url": "https://example.com/bad.zip"}, {"size": 0}):
+    for change in ({"digest": None}, {"digest": "sha256:" + "0" * 64},
+                   {"browser_download_url": "https://example.com/bad.zip"}, {"size": 0}, {"size": 21088492}):
         with pytest.raises(RuntimeError, match="digest"):
             installer.choose_asset(release({**cpu, **change}))
     with pytest.raises(RuntimeError, match="metadata"):

@@ -1,4 +1,4 @@
-"""Install only the official stable-diffusion.cpp Windows x64 AVX2 release.
+"""Install only the official stable-diffusion.cpp Windows x64 CPU release.
 
 This is an explicitly invoked local setup operation, never an MCP capability.
 """
@@ -22,6 +22,11 @@ REPOSITORY = "leejet/stable-diffusion.cpp"
 RELEASE_TAG = "master-1352-400a530"
 RELEASE_API = f"https://api.github.com/repos/{REPOSITORY}/releases/tags/{RELEASE_TAG}"
 DOWNLOAD_PREFIX = f"https://github.com/{REPOSITORY}/releases/download/{RELEASE_TAG}/"
+# Exact published asset from upstream release 499792384. The CPU build bundles
+# multiple CPU architecture variants rather than separate AVX2 archives.
+ASSET_NAME = "sd-master-400a530-bin-win-cpu-x64.zip"
+ASSET_SIZE = 21088491
+ASSET_DIGEST = "sha256:3e33a8c40f7527dcf2a9e0942f44df200529badc1ba7e747c3bc023dcd7e4be0"
 MAX_ARCHIVE = 512 * 1024**2
 MAX_EXTRACTED = 2 * 1024**3
 NEEDED_FLAGS = ("vid_gen", "--diffusion-model", "--t5xxl", "--video-frames", "--fps", "--vae-tiling", "--offload-to-cpu")
@@ -55,16 +60,15 @@ def file_digest(path: Path):
 def choose_asset(release: dict) -> dict:
     if release.get("tag_name") != RELEASE_TAG or release.get("draft"):
         raise RuntimeError("Release metadata does not match the pinned official release.")
-    # Exact CPU architecture/AVX variant, never a CUDA/Vulkan/third-party asset.
-    matches = [a for a in release.get("assets", [])
-               if re.fullmatch(r"sd-master-(?:1352-)?400a530-bin-win-(?:cpu-)?avx2-x64\.zip", a.get("name", ""), re.I)]
+    # Select only the exact published CPU asset, never a GPU or third-party archive.
+    matches = [a for a in release.get("assets", []) if a.get("name") == ASSET_NAME]
     if len(matches) != 1:
-        raise RuntimeError("Cannot uniquely locate the official Windows AVX2 ZIP in the pinned release.")
+        raise RuntimeError("Cannot uniquely locate " + ASSET_NAME + " in the pinned release.")
     asset = matches[0]
     if (asset.get("state") != "uploaded" or asset.get("browser_download_url") != DOWNLOAD_PREFIX + asset["name"]
-            or not isinstance(asset.get("size"), int) or not 0 < asset["size"] <= MAX_ARCHIVE
-            or not re.fullmatch(r"sha256:[0-9a-fA-F]{64}", asset.get("digest") or "")):
-        raise RuntimeError("Runtime asset is missing a valid GitHub SHA-256 digest, URL or size.")
+            or asset.get("size") != ASSET_SIZE or not 0 < ASSET_SIZE <= MAX_ARCHIVE
+            or asset.get("digest") != ASSET_DIGEST):
+        raise RuntimeError("Runtime asset does not match the pinned GitHub SHA-256 digest, URL or size.")
     return asset
 
 
