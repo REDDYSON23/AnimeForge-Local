@@ -4,6 +4,17 @@ This backend is for systems like Rahul's Intel Core i5-11320H, Iris Xe integrate
 
 **Not benchmarked on the laptop:** the CLI integration and MP4 pipeline have automated tests, but this particular model and CPU runtime have not been run with real weights in the development environment. Very small resolutions are experimental. CPU generation can take hours, freeze or fail from RAM pressure. The RAM threshold is a conservative admission check, not a memory guarantee. No remote fallback or substitute video is generated after failure.
 
+## Easy Windows setup (recommended)
+
+With AnimeForge already installed, open PowerShell and paste this one line:
+```powershell
+cd "$env:USERPROFILE\AnimeForge-Local"; git pull --ff-only; if ($LASTEXITCODE -eq 0) { .\scripts\setup_cpu_neural_windows.bat }
+```
+
+The installer asks for license/download approval, retrieves a pinned official Windows x64 AVX2 CPU release via GitHub's release API, requires and verifies its published SHA-256 and size, safely extracts it, checks for the necessary CLI flags, and then downloads and hash-checks the three model files. It preserves verified downloads on rerun. It offers to launch the studio once setup finishes. No administrator privileges, paid keys, or cloud rendering are needed. The archive metadata and Windows executable cannot be tested in the CI environment; if the upstream asset is unavailable or fails a check, setup stops without choosing an unverified executable. Existing manually installed runtimes are not overwritten.
+
+The earlier manual installation instructions below are optional.
+
 ## One-time preparation (internet needed for software/weights only)
 
 1. Update the project in PowerShell:
@@ -11,7 +22,7 @@ This backend is for systems like Rahul's Intel Core i5-11320H, Iris Xe integrate
    cd C:\Users\rajug\AnimeForge-Local
    git pull --ff-only
    ```
-2. Open the official [stable-diffusion.cpp releases](https://github.com/leejet/stable-diffusion.cpp/releases). Download a Windows x64 CPU AVX2 ZIP with **sd-cli.exe** (not CUDA). Extract the full archive, including all its DLLs, into `models/cpu_neural/runtime/` so `models/cpu_neural/runtime/sd-cli.exe` exists. If the archive contains a nested folder, move the executable and its companion DLLs together. On Linux, use the compatible CPU binary named `sd-cli` in the same runtime folder. Keep the upstream license. This is a local operator action; AnimeForge never fetches or runs a binary automatically.
+2. Open the official [stable-diffusion.cpp releases](https://github.com/leejet/stable-diffusion.cpp/releases). Download a Windows x64 CPU AVX2 ZIP with **sd-cli.exe** (not CUDA). Extract the full archive, including all its DLLs, into `models/cpu_neural/runtime/` so `models/cpu_neural/runtime/sd-cli.exe` exists. If the archive contains a nested folder, move the executable and its companion DLLs together. On Linux, use the compatible CPU binary named `sd-cli` in the same runtime folder. Keep the upstream license. This is a local operator action; AnimeForge never fetches binaries during normal inference or through MCP; the one-click installer is separately authorized.
 3. Review the three linked model cards. The original [Wan 2.1 VACE model](https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B) and [upstream runtime instructions](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md) describe the model. The quantizations and repackaging below are community distributions linked by the runtime documentation, **not** official Wan publisher files. Their cards list Apache 2.0; review third-party terms for your intended use.
    ```powershell
    .\.venv\Scripts\python.exe scripts\setup_cpu_neural.py
