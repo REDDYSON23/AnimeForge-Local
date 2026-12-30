@@ -58,12 +58,18 @@ def test_stdio_actual_protocol(tmp_path):
             async with ClientSession(reader,writer) as session:
                 await session.initialize()
                 tools=(await session.list_tools()).tools
-                assert len(tools)>=21
+                assert len(tools)>=22
+                assert any(t.name=="render_neural_preview" for t in tools)
                 assert any(t.name=="render_storybook" for t in tools)
                 assert next(t for t in tools if t.name=="studio_status").annotations.readOnlyHint is True
                 assert next(t for t in tools if t.name=="render_clip").annotations.readOnlyHint is False
                 info=await session.call_tool("studio_status",{})
                 assert not info.isError and info.structuredContent["render_enabled"]
+                assert info.structuredContent["cpu_neural"]["installed"] is False
+                denied=await session.call_tool("render_neural_preview",{"prompt":"Original anime walking"})
+                assert denied.isError
+                missing=await session.call_tool("render_neural_preview",{"prompt":"Original anime walking","confirmed":True,"license_review":True})
+                assert missing.isError
                 listing=await session.call_tool("list_assets",{})
                 assert "in:scene.png" in json.dumps(listing.structuredContent)
                 denied=await session.call_tool("render_clip",{"prompt":"Original landscape","start_id":"in:scene.png","seconds":1})

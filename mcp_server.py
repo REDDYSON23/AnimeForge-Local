@@ -29,7 +29,7 @@ def create_server(connector: Connector) -> FastMCP:
         "Use exact asset IDs returned by the tools; never accept arbitrary local paths. "
         "Ask the user to approve each new media render/export before using confirmed=true. "
         "Return job IDs, then poll job_status in a later tool call; do not wait for a large render within the first call. "
-        "For high-detail supplied art use cinematic_art_prompts and render_cinematic; the latter requires exactly one approved image per scene and preserves that artwork. CPU Storybook draws and animates basic original template-based illustrations without models or assets; use render_storybook only for simple CPU-only motion comics. CPU camera motion animates an existing still. Neither is neural animation. GPU model inference needs installed weights. "
+        "For experimental true offline neural video without CUDA use render_neural_preview only if studio_status reports an eligible CPU neural preset; this renders short, low-resolution diffusion clips and requires local setup and license review. Do not substitute static art when neural motion is requested. For high-detail supplied art use cinematic_art_prompts and render_cinematic; the latter requires exactly one approved image per scene and preserves that artwork. CPU Storybook draws and animates basic original template-based illustrations without models or assets; use render_storybook only for simple CPU-only motion comics. CPU camera motion animates an existing still. Neither is neural animation. GPU model inference needs installed weights. "
         "File locations are relative to the user's AnimeForge folder. No upload or other external actions are exposed."
     ))
 
@@ -100,6 +100,23 @@ def create_server(connector: Connector) -> FastMCP:
         return connector.jobs.submit("Animation: "+backend,lambda progress:animate(prompt,
                     str(start) if start else None,str(end) if end else None,backend,aspect,seconds,fps,seed,steps,cfg,
                     motion,camera,negative,quantization,offload,None,license_review,progress=progress))
+
+    @mcp.tool(annotations=WRITE)
+    def render_neural_preview(prompt:Text, reference_id:str|None=None, aspect:ASPECT="16:9",
+                              preset:Literal["tiny","short"]="tiny",seed:Seed=42,
+                              negative:Annotated[str,Field(max_length=2000)]="low quality, warped anatomy, extra limbs, flicker, watermark, 3D plastic",
+                              license_review:bool=False,confirmed:bool=False) -> dict[str,Any]:
+        """Queue experimental actual offline neural text/reference-to-video using Wan2.1 VACE 1.3B and local sd-cli. Tiny is 9 frames at 8 fps, short is 17; the user must install verified weights, free sufficient RAM, review model terms, and explicitly approve. Can take hours or fail; no fake/static fallback."""
+        connector.require_render(confirmed)
+        if not license_review:
+            raise ValueError("Get the user's explicit model-license review before starting this experimental engine.")
+        from modules.cpu_neural import readiness, render_neural
+        status=readiness()
+        if preset not in status["eligible_presets"]:
+            raise ValueError("CPU neural preview is not ready. Check studio_status and the local docs/OFFLINE_NEURAL.md setup guide.")
+        ref=connector.assets.resolve(reference_id,IMAGE) if reference_id else None
+        return connector.jobs.submit("Offline neural video preview",lambda progress:render_neural(
+            prompt,str(ref) if ref else None,aspect,preset,seed,negative,progress))
 
     @mcp.tool(annotations=READ)
     def cinematic_art_prompts(storyboard:dict[str,Any]) -> list[dict[str,Any]]:
