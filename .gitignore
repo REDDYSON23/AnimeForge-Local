@@ -63,3 +63,8 @@ configs/models.local.yaml
 .DS_Store
 Thumbs.db
 docker-compose.override.yml
+
+# Private ChatGPT connector inbox and tunnel profiles
+mcp_inputs/
+.tunnel-client/
+tunnel-config.*

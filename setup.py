@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parent
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--install",action="store_true",help="Install lightweight dependencies")
-    p.add_argument("--engine",choices=["diffusion","quantization","audio","uploader","dev"])
+    p.add_argument("--engine",choices=["diffusion","quantization","audio","uploader","dev","mcp"])
     p.add_argument("--torch",choices=["cpu","cu124","cu126","cu128"],help="Install torch from the selected official wheel index. Check driver compatibility.")
     args=p.parse_args()
     if not (3,10)<=sys.version_info[:2]<=(3,12):

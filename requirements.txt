@@ -11,3 +11,4 @@ python-multipart>=0.0.18,<1
 psutil>=6,<8
 watchdog>=5,<7
 jsonschema>=4.23,<5
+filelock>=3.16,<5

@@ -58,6 +58,10 @@ python app.py
 6. Export Manager stitches ordered clips at 1080×1920 or 1280×720, 24/30/60 FPS, with cut, crossfade, or an animated slide (whip-style approximation). In storyboard export, dialogue timings follow actual clip lengths and transition overlaps.
 7. Preview and download from the Output Folder list. The stored clips and project manifest allow batch animation to resume when the storyboard, input still and preset remain unchanged.
 
+## Connect the studio to ChatGPT (optional)
+
+AnimeForge now includes a private MCP stdio connector. Follow [CHATGPT_CONNECT.md](CHATGPT_CONNECT.md) for Windows installation, a read-only protocol smoke test, and OpenAI Secure MCP Tunnel registration. The connector is off by default and does not expose an HTTP port. It provides local storyboard, approved-asset, rendering, audio, subtitle and export tools. Models and output media remain on your computer; a connected ChatGPT session necessarily uses the internet for tool requests and responses.
+
 ## Hardware and memory presets
 
 Run `python scripts/check_hardware.py` or open Dashboard. NVIDIA VRAM is detected via nvidia-smi; system RAM and disk are measured using psutil. A CPU-only system can still direct, import keyframes, create pan/zoom, subtitle, mix and export.
@@ -262,4 +266,4 @@ Unlisted by default is not private. The API has quota and account restrictions; 
 
 Apache-2.0 for original studio code. See THIRD_PARTY_NOTICES.md for model weights and other dependencies. LTX/FramePack and imported optional weights require license acknowledgment. User assets/music/fonts/references must be owned or licensed for their intended commercial use. The studio does not claim unrestricted commercial rights to arbitrary models or assets, does not remove provider watermarks, and never downloads copyrighted BGM. You retain control over your originals.
 
-**Verified development path:** basic CPU storyboard validation, camera motion, real FFmpeg H.264 encoding, crossfade, audio mix/ducking, subtitle burn, upscaling via Lanczos, and authenticated API checks. Real FLUX/Wan/FramePack/LTX/Kokoro/RIFE/Real-ESRGAN inference requires separately installed weights/dependencies and is not hardware-verified here.
+**Verified development path:** basic CPU storyboard validation, camera motion, real FFmpeg H.264 encoding, crossfade, audio mix/ducking, subtitle burn, upscaling via Lanczos, and authenticated API checks, private MCP tool discovery, approval gating, path isolation and an MCP-triggered CPU MP4 render. Real FLUX/Wan/FramePack/LTX/Kokoro/RIFE/Real-ESRGAN inference requires separately installed weights/dependencies and is not hardware-verified here.

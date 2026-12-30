@@ -11,3 +11,6 @@ __pycache__
 *.mp4
 *.safetensors
 *.gguf
+
+mcp_inputs
+.tunnel-client

@@ -266,7 +266,7 @@ def create_app():
         with gr.Tab("07 · Settings & Setup"):
             gr.Markdown(f"### Runtime\nMode: **{MODE}** · Offline policy: **{OFFLINE}**\n\n**Recommended preset:** {initial['name']}\n\nModels are loaded from your disk. See README for setup, supported model versions, separate engine environments and license terms.")
             gr.Code(value=hardware_report(),language="json")
-            gr.Markdown("**Local mode:** localhost only. **Cloud mode:** explicitly enabled authenticated remote backend. Do not expose a private project folder on a public service.")
+            gr.Markdown("**Local mode:** localhost only. **Cloud mode:** explicitly enabled authenticated remote backend. Do not expose a private project folder on a public service.\n\n**ChatGPT connector (optional):** run scripts/setup_mcp_windows.bat and follow CHATGPT_CONNECT.md. The connector reads only explicitly approved mcp_inputs files and returns new assets in outputs/mcp.")
     return demo
 
 demo=create_app()
