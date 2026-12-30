@@ -59,3 +59,20 @@ The core studio stays fully local/offline after installation. The ChatGPT tunnel
 - Runtime not ready: the executable must be at the specified path and include the unpacked DLLs. Use the official releases and current CPU build with VACE, `vid_gen`, `--fps`, and `--vae-tiling`.
 - A low-resolution test fails: review the local console error and verify the weights/runtime. This is experimental hardware compatibility, not a guarantee. Avoid repeated large jobs.
 - Long inference: keep the laptop ventilated and on power. The adapter stops a render after 12 hours. The MCP queue can cancel pending jobs, not active ones. Stop the local host process to stop interactive work; an abruptly stopped parent may leave its CLI child running, which can be ended from Task Manager. Check for a running `sd-cli.exe` before retrying.
+
+
+### Windows CLI fails to start
+
+A verified download does not guarantee that Windows can load the native executable.
+The installer first checks `--version`, then checks the required CLI options.
+If startup fails, it prints the process exit code (including the hexadecimal
+Windows status), any output, and available dependency information. It also saves
+`models/cpu_neural/runtime_startup_diagnostic.txt`. The verified CPU archive is
+cached under `models/cpu_neural/downloads/`, so a retry does not require another download.
+
+If the report says `0xC0000135` (missing DLL), or lists missing Visual C++ runtime
+DLLs, install or repair the [official Microsoft Visual C++ x64 Redistributable](https://aka.ms/vc14/vc_redist.x64.exe)
+and then rerun the setup. Installation may require administrator approval.
+Other Windows statuses, including an illegal instruction or access violation,
+do not establish a missing Visual C++ dependency. Share the diagnostic text
+rather than downloading individual DLLs from unknown sources.

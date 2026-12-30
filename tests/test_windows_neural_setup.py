@@ -79,3 +79,42 @@ def test_extract_rejects_duplicate_cli(tmp_path):
     create_zip(archive, [("sd-cli.exe", b"one"), ("nested/sd-cli.exe", b"two")])
     with pytest.raises(RuntimeError, match="exactly one"):
         installer.extract_archive(archive, tmp_path / "destination")
+
+
+def test_cli_loader_failure_has_exact_exit_code_and_official_repair_link(tmp_path, monkeypatch):
+    from subprocess import CompletedProcess
+    calls = []
+    def run_probe(binary, flag):
+        calls.append(flag)
+        return CompletedProcess([binary, flag], 0xC0000135, "")
+    monkeypatch.setattr(installer, "_run_probe", run_probe)
+    with pytest.raises(RuntimeError, match="0xC0000135") as caught:
+        installer.check_runtime(tmp_path / "sd-cli.exe")
+    assert "STATUS_DLL_NOT_FOUND" in str(caught.value)
+    assert installer.VC_REDIST_URL in str(caught.value)
+    assert calls == ["--version"]
+
+
+def test_cli_checks_version_and_short_help_alias(tmp_path, monkeypatch):
+    from subprocess import CompletedProcess
+    calls = []
+    def run_probe(binary, flag):
+        calls.append(flag)
+        output = {"--version": "stable-diffusion.cpp 400a530", "--help": "", "-h": " ".join(installer.NEEDED_FLAGS)}
+        return CompletedProcess([binary, flag], 0, output[flag])
+    monkeypatch.setattr(installer, "_run_probe", run_probe)
+    installer.check_runtime(tmp_path / "sd-cli.exe")
+    assert calls == ["--version", "--help", "-h"]
+
+
+def test_verified_cache_reused_without_network(tmp_path, monkeypatch):
+    data = b"verified archive"
+    monkeypatch.setattr(installer, "ASSET_SIZE", len(data))
+    monkeypatch.setattr(installer, "ASSET_DIGEST", "sha256:" + hashlib.sha256(data).hexdigest())
+    cache = tmp_path / "downloads" / installer.ASSET_NAME
+    cache.parent.mkdir()
+    cache.write_bytes(data)
+    def no_network(url):
+        raise AssertionError("Verified archive must not be downloaded again")
+    monkeypatch.setattr(installer, "_open", no_network)
+    assert installer._cached_archive(tmp_path) == cache

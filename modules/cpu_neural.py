@@ -96,10 +96,19 @@ def _preflight(preset: str) -> None:
         help_result = subprocess.run([str(_binary()), "--help"], cwd=str(_binary().parent),
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, errors="replace", timeout=30)
-        help_text = help_result.stdout
+        required = ("vid_gen", "--diffusion-model", "--t5xxl", "--video-frames", "--fps", "--vae-tiling", "--offload-to-cpu")
+        if help_result.returncode == 0 and any(flag not in (help_result.stdout or "") for flag in required):
+            help_result = subprocess.run([str(_binary()), "-h"], cwd=str(_binary().parent),
+                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                         text=True, errors="replace", timeout=30)
+        if help_result.returncode:
+            code = help_result.returncode & 0xFFFFFFFF
+            raise RuntimeError(f"sd-cli help failed with exit code {help_result.returncode} (0x{code:08X}). "
+                               "Rerun the offline neural installer to diagnose its startup.")
+        help_text = help_result.stdout or ""
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RuntimeError("Could not start sd-cli. Install its official CPU release and required DLLs.") from exc
-    for flag in ("vid_gen", "--diffusion-model", "--t5xxl", "--video-frames", "--fps", "--vae-tiling", "--offload-to-cpu"):
+    for flag in required:
         if flag not in help_text:
             raise RuntimeError("Installed sd-cli lacks " + flag + ". Use a compatible current official build.")
 
