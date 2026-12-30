@@ -58,6 +58,14 @@ python app.py
 6. Export Manager stitches ordered clips at 1080×1920 or 1280×720, 24/30/60 FPS, with cut, crossfade, or an animated slide (whip-style approximation). In storyboard export, dialogue timings follow actual clip lengths and transition overlaps.
 7. Preview and download from the Output Folder list. The stored clips and project manifest allow batch animation to resume when the storyboard, input still and preset remain unchanged.
 
+## Cinematic Art Film — premium anime images, CPU rendering
+
+This is the recommended path for detailed anime visuals on integrated-graphics laptops. Artwork is created or supplied separately; AnimeForge does not claim to generate photorealistic or cinematic anime artwork with the model-free CPU engine. Create an original, consistent character reference and one 16:9/9:16 still per storyboard scene using an image generator or your own art. The **Cinematic Art Film** tab produces scene-specific prompts with the storyboard's character tags, accepts the approved art in scene order, and renders full-resolution MP4 camera animation with optional captions. Choose **contain** to avoid cropping the source art, or **cover** to fill the export frame. The original images are not overwritten.
+
+This workflow preserves the supplied character design, hair, outfit, background and line quality. It uses eased pan/zoom/dolly motion, not neural animation or lip sync. No GPU model, API token, or network connection is needed for the actual local film render. Image creation in ChatGPT or other online tools is separate and requires their service; use user-supplied art if entirely offline. The CPU Storybook remains an optional lightweight illustration fallback, not the premium mode.
+
+For ChatGPT: `cinematic_art_prompts` produces the shot-specific art prompts. Download approved images to your laptop's `mcp_inputs/` folder in scene order, then call `render_cinematic` with their returned asset IDs and a matching storyboard. Explicit approval and `--enable-render` remain required. No direct upload from ChatGPT to your laptop is exposed.
+
 ## CPU Storybook — no model downloads, no CUDA
 
 For an Intel Iris Xe / AMD integrated GPU or CPU-only laptop with 16 GB RAM, use the **CPU Storybook** tab. Enter a story (one scene per line) or paste a complete storyboard JSON. Click **Render full CPU storybook**. The pipeline uses original, reusable hand-coded 2D character art, setting templates, blinking, bobbing, moving paper-crane props, rain, camera motion, and captions. It creates a real 1280×720 or 1080×1920 H.264 MP4 plus SRT and storyboard JSON. It does not require Torch, diffusion weights, or a reference image.

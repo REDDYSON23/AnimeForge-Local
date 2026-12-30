@@ -58,7 +58,7 @@ def test_stdio_actual_protocol(tmp_path):
             async with ClientSession(reader,writer) as session:
                 await session.initialize()
                 tools=(await session.list_tools()).tools
-                assert len(tools)>=19
+                assert len(tools)>=21
                 assert any(t.name=="render_storybook" for t in tools)
                 assert next(t for t in tools if t.name=="studio_status").annotations.readOnlyHint is True
                 assert next(t for t in tools if t.name=="render_clip").annotations.readOnlyHint is False
@@ -108,4 +108,18 @@ def test_stdio_actual_protocol(tmp_path):
                     await asyncio.sleep(.2)
                 assert status["state"]=="completed",status
                 assert {a["kind"] for a in status["artifacts"]}=={"video","subtitle","storyboard"}
+                prompts=await session.call_tool("cinematic_art_prompts",{"storyboard":storyboard.structuredContent})
+                assert not prompts.isError
+                denied=await session.call_tool("render_cinematic",{"storyboard":storyboard.structuredContent,"image_ids":["in:scene.png"]})
+                assert denied.isError
+                render=await session.call_tool("render_cinematic",{"storyboard":storyboard.structuredContent,"image_ids":["in:scene.png"],"confirmed":True,"burn":False})
+                assert not render.isError,render.content
+                deadline=time.monotonic()+45
+                while time.monotonic()<deadline:
+                    status=(await session.call_tool("job_status",{"job_id":render.structuredContent["job_id"]})).structuredContent
+                    if status["state"] in {"failed","completed"}:
+                        break
+                    await asyncio.sleep(.2)
+                assert status["state"]=="completed",status
+                assert {a["kind"] for a in status["artifacts"]}=={"video","storyboard"}
     asyncio.run(run())

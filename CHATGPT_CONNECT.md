@@ -30,7 +30,7 @@ This installs the base Python web application plus the official MCP SDK into the
 Expected message:
 
 ```text
-MCP connection OK — 19 tools discovered; read-only mode.
+MCP connection OK — 21 tools discovered; read-only mode.
 Ready for an authorized Secure MCP Tunnel.
 ```
 
@@ -169,7 +169,7 @@ git pull --ff-only
 .venv\Scripts\python.exe scripts\test_mcp_connection.py
 ```
 
-Use your own checkout path if different. The smoke test is read-only; it should discover 19 tools. Restart the existing tunnel with a per-run stdio command override. The downloaded executable path is an example; use the actual extracted full client:
+Use your own checkout path if different. The smoke test is read-only; it should discover 21 tools. Restart the existing tunnel with a per-run stdio command override. The downloaded executable path is an example; use the actual extracted full client:
 
 ```powershell
 $tunnelExe = "C:\Users\rajug\Downloads\tunnel-client-v0.0.23-windows-amd64\tunnel-client.exe"
@@ -180,3 +180,7 @@ $command = "C:/Users/rajug/AnimeForge-Local/.venv/Scripts/python.exe -u C:/Users
 If the runtime key is no longer in the current shell, enter it through the secure PowerShell prompt from section 4. Do not paste the key as a literal command argument or into a screenshot. Explicitly adding `--enable-render` allows the connector to write new local media only within its existing asset boundaries; the assistant must still ask for approval before each render/export. Omit that flag to return to read-only.
 
 Refresh the plugin connection/tool list in ChatGPT after this update, then select AnimeForge Local in a new chat and ask it to call `studio_status`. It must report `render_enabled: true` and `cpu_storybook.available: true`. Ask it to render a validated storyboard with `render_storybook`, approve the media job, then poll its status. Finished MP4, SRT (when captions exist), and storyboard JSON are in `outputs/mcp/`. This backend uses original template-based motion comic art and does not install or imitate a neural video model.
+
+## High-detail Cinematic Art Film
+
+There are now 21 tools. `cinematic_art_prompts` returns scene-specific image prompts (not generated images). Use ChatGPT image generation or your own drawings to create consistent high-detail film stills. Save them locally to `mcp_inputs/` and ask the assistant to list assets, validate the storyboard, and render with `render_cinematic`. It takes exactly one approved asset ID per scene in order. Choose **contain** or **cover** framing. The finished MP4 and optional SRT and storyboard JSON are written to `outputs/mcp/`. This avoids the basic template cast and preserves the original artwork. It animates the camera, not lips or limbs; detailed artwork has to be supplied separately. No external generation API is called by this offline render tool.

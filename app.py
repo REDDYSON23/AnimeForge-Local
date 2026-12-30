@@ -19,6 +19,7 @@ from modules.project_manager import save_project, load_project, list_projects
 from modules.project_pipeline import prepare_keyframes, render_approved
 from modules.output_watcher import list_outputs
 from modules.storybook import export_storybook
+from modules.cinematic import art_prompts, export_cinematic
 from modules.remote import remote_render
 
 def guarded(fn):
@@ -64,8 +65,29 @@ def create_app():
                     gr.Markdown("### Saved projects")
                     projects=gr.Dataframe(headers=["Project ID","Title"],value=refresh_projects(),interactive=False)
                     gr.Button("Refresh projects").click(refresh_projects,outputs=projects)
-                    gr.Markdown("**Workflow:** Director → approve Keyframes → Animation → Enhancement → Audio → Export. Start with the CPU Storybook tab if CUDA is unavailable.")
+                    gr.Markdown("**Workflow:** Director → approve Keyframes → Animation → Enhancement → Audio → Export. For premium detailed artwork without CUDA, use Cinematic Art Film. CPU Storybook is a simple template preview.")
                     gr.Markdown("CPU Storybook creates original illustrated motion comics without model downloads. CPU camera motion animates an imported still. Neither is neural video.")
+        with gr.Tab("Cinematic Art Film"):
+            gr.Markdown("### Detailed anime artwork, CPU film rendering")
+            gr.Markdown("Generate or collect high-quality original artwork separately (for example using ChatGPT image creation), then import exactly one approved still per scene. Your original faces, outfits, and lighting are preserved. This is cinematic camera animation, not neural character animation.")
+            with gr.Row():
+                with gr.Column():
+                    cin_board=gr.Textbox(label="Storyboard JSON (one scene per keyframe)",lines=12,placeholder="Paste a validated storyboard JSON from Scene Director or ChatGPT")
+                    cin_prompt=gr.Button("Create consistent artwork prompts")
+                    cin_prompts=gr.JSON(label="Scene-specific image prompts")
+                    cin_images=gr.File(label="Approved artwork, in storyboard order",file_count="multiple",file_types=["image"],type="filepath")
+                    cin_framing=gr.Radio(["contain","cover"],value="contain",label="Framing: preserve full artwork with blurred edges, or fill by cropping")
+                    cin_desc=gr.Checkbox(value=False,label="Caption scene descriptions if no dialogue")
+                    cin_burn=gr.Checkbox(value=True,label="Burn subtitles")
+                    cin_button=gr.Button("Render cinematic artwork film",variant="primary")
+                with gr.Column():
+                    cin_video=gr.Video(label="Cinematic preview")
+                    cin_files=gr.File(label="Download MP4, SRT (if any), storyboard JSON",file_count="multiple")
+            cin_prompt.click(guarded(lambda b:art_prompts(parse_storyboard(b))),cin_board,cin_prompts)
+            def cin_ui(b,images,framing,describe,burn,progress=gr.Progress()):
+                result=export_cinematic(parse_storyboard(b),gallery_paths(images),framing,describe,burn,prog(progress))
+                return result[0],list(result)
+            cin_button.click(guarded(cin_ui),[cin_board,cin_images,cin_framing,cin_desc,cin_burn],[cin_video,cin_files])
         with gr.Tab("CPU Storybook"):
             gr.Markdown("### Make an illustrated video without a GPU")
             gr.Markdown("Local, model-free, template-based 2D art and movement. No assets required. For detailed anime artwork or custom character likenesses, import your own images and use CPU camera motion.")

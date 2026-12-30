@@ -219,6 +219,7 @@ class Connector:
         snapshot=detect_hardware()
         return {"hardware":snapshot,"recommended_preset":select_preset(snapshot),
                 "render_enabled":self.render_enabled,"offline_engine":OFFLINE,
+                "cinematic_art":{"available":snapshot["ffmpeg"] and snapshot["ffprobe"],"requires_images":True,"requires_models":False,"description":"High-detail imported artwork, smooth camera motion, original character likeness preserved."},
                 "cpu_storybook":{"available":snapshot["ffmpeg"] and snapshot["ffprobe"],"requires_models":False,"requires_reference":False,"description":"Original template-based motion comics with captions; not neural animation."},
                 "models":{name:{"weights_present":meta["weights_present"],"license":meta["license"]} for name,meta in model_status().items()},
                 "privacy":"Only explicit inbox assets and connector-created outputs are accessible. No file bytes, credentials or unrelated project paths are returned."}
