@@ -286,7 +286,7 @@ Apache-2.0 for original studio code. See THIRD_PARTY_NOTICES.md for model weight
 
 ### Experimental offline neural video for CPU-only laptops
 
-The **Offline Neural Motion** tab and MCP `render_neural_preview` tool use Wan2.1 VACE 1.3B via a local CPU build of stable-diffusion.cpp. They attempt real diffusion-generated character motion from text or a reference image; they never fall back to a slideshow. This is experimental, starts with 9 generated frames at 256×144 (8 fps), and may take hours or fail on 16 GB integrated-graphics laptops. The first-time model download is ~5.3 GB. See [the offline neural setup instructions](docs/OFFLINE_NEURAL.md). No cloud inference or paid API is used; the optional ChatGPT tunnel requires internet access only for control.
+The **Offline Neural Motion** tab and MCP `render_neural_preview` tool use Wan2.1 VACE 1.3B via a local CPU build of stable-diffusion.cpp. They attempt real diffusion-generated character motion from text or a reference image; they never fall back to a slideshow. This is experimental, starts with 9 generated frames at 256×144 (8 fps), and may take hours or fail on 16 GB integrated-graphics laptops. The first-time model download is ~5.4 GB. See [the offline neural setup instructions](docs/OFFLINE_NEURAL.md). No cloud inference or paid API is used; the optional ChatGPT tunnel requires internet access only for control.
 
 
 For an existing Windows installation, use the one-click CPU neural setup:

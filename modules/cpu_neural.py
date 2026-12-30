@@ -18,13 +18,14 @@ import psutil
 from PIL import Image, ImageOps
 
 from modules.media import emit, encode_options, ffmpeg, probe, executable
+from modules.gguf_metadata import GGUFMetadataError, verify_vace_patch_tensors
 from modules.settings import MODELS, OUTPUTS
 
 ENGINE_DIR = MODELS / "cpu_neural"
 # Source pages and exact SHA-256 hashes verified against the model file cards.
 WEIGHTS = (
-    ("calcuis/wan-1.3b-gguf", "wan2.1-vace-1.3b-q4_0.gguf",
-     "985b0adb23a32dd7c0ed008d22754a38cb7b3f076fb1014586f30d74134e8556", 1_300_000_000),
+    ("moonbox-dev/Wan2.1-VACE-1.3B-GGUF", "wan2-1-vace-Q4_K_M.gguf",
+     "bc94cbae81d55ae891843babcdd2fea4e57953e38758211d38e5b52b7c0e5792", 1_400_000_000),
     ("city96/umt5-xxl-encoder-gguf", "umt5-xxl-encoder-Q4_K_M.gguf",
      "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40", 3_600_000_000),
     ("Comfy-Org/Wan-2.1", "split_files/vae/wan_2.1_vae.safetensors",
@@ -66,6 +67,17 @@ def _weight_present(path: Path, minimum: int) -> bool:
 
 def readiness() -> dict:
     weights = {p.name: _weight_present(p, spec[3]) for p, spec in zip(_weights(), WEIGHTS)}
+    checkpoint = _weights()[0]
+    checkpoint_error = None
+    if weights[checkpoint.name]:
+        try:
+            verify_vace_patch_tensors(checkpoint)
+        except (OSError, GGUFMetadataError) as exc:
+            weights[checkpoint.name] = False
+            checkpoint_error = str(exc)
+    elif (checkpoint.parent / "wan2.1-vace-1.3b-q4_0.gguf").is_file():
+        checkpoint_error = ("The earlier VACE GGUF can be missing its 5-dimensional patch embedding. "
+                            "Run the updated CPU neural installer to install the replacement checkpoint.")
     free = psutil.virtual_memory().available / 2**30
     binary = _binary().is_file() and os.access(_binary(), os.X_OK)
     media = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
@@ -73,10 +85,11 @@ def readiness() -> dict:
     return {
         "experimental": True, "backend": "Wan2.1 VACE 1.3B / sd-cli CPU",
         "runtime_present": binary, "weights_present": weights, "ffmpeg_ready": media,
+        "checkpoint_metadata_error": checkpoint_error,
         "installed": present, "available_ram_gib": round(free, 2),
         "eligible_presets": [k for k, v in PRESETS.items() if present and free >= v["min_ram_gib"]],
         "minimum_free_ram_gib": 8, "download_guide": GUIDE,
-        "note": "File/RAM checks only; actual model compatibility, memory use, speed and visual quality are unverified. "
+        "note": "File, VACE patch-tensor and RAM checks only; actual model compatibility, memory use, speed and visual quality are unverified. "
                 "CPU inference can take hours or fail. Reference conditioning does not guarantee identical characters.",
     }
 
@@ -86,7 +99,8 @@ def _preflight(preset: str) -> None:
         raise ValueError("Choose the tiny or short neural preview preset.")
     status = readiness()
     if not status["installed"]:
-        raise RuntimeError("Install the CPU runtime, all three weights and FFmpeg first. See " + GUIDE)
+        raise RuntimeError("Install the CPU runtime, all three weights and FFmpeg first. See " + GUIDE
+                           + (" — " + status["checkpoint_metadata_error"] if status["checkpoint_metadata_error"] else ""))
     if preset not in status["eligible_presets"]:
         raise RuntimeError(f"Free at least {PRESETS[preset]['min_ram_gib']} GiB of RAM before starting. Close other apps.")
     if shutil.disk_usage(OUTPUTS).free < 2 * 2**30:

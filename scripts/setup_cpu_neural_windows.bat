@@ -7,13 +7,14 @@ echo ===================================================
 echo       AnimeForge Local - Offline Neural Setup
 echo ===================================================
 echo This installs the official Windows CPU runtime and three
-echo verified model files (about 5.3 GB download).
+echo verified model files (about 5.4 GB on first install).
+echo Previously verified files are reused; only the replacement 1.47 GB model may be needed.
 echo Internet is needed only for this installation and updates.
 echo The program will not use a paid API or cloud GPU.
 echo.
 echo Model and runtime licenses (review before continuing):
 echo https://github.com/leejet/stable-diffusion.cpp
-echo https://huggingface.co/calcuis/wan-1.3b-gguf
+echo https://huggingface.co/moonbox-dev/Wan2.1-VACE-1.3B-GGUF
 echo https://huggingface.co/city96/umt5-xxl-encoder-gguf
 echo https://huggingface.co/Comfy-Org/Wan-2.1
 echo.

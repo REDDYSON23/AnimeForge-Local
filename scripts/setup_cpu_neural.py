@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from modules.cpu_neural import ENGINE_DIR, WEIGHTS, RELEASES, readiness
+from modules.gguf_metadata import verify_vace_patch_tensors, GGUFMetadataError
 
 
 def digest(path):
@@ -44,6 +45,9 @@ def main():
     for repo, filename, sha, minimum in WEIGHTS:
         target = dest / Path(filename).name
         if target.exists() and digest(target) == sha:
+            if filename == WEIGHTS[0][1]:
+                verify_vace_patch_tensors(target)
+                print("Required VACE patch tensors verified.")
             print("Verified existing:", target.name)
             continue
         if shutil.disk_usage(dest).free < 2 * minimum + 512 * 1024**2:
@@ -53,6 +57,12 @@ def main():
                                           cache_dir=ENGINE_DIR / "download_cache", token=False))
         if digest(downloaded) != sha:
             raise SystemExit(f"SHA256 mismatch: {filename}. Refusing to install changed or corrupt weights.")
+        if filename == WEIGHTS[0][1]:
+            try:
+                verify_vace_patch_tensors(downloaded)
+            except GGUFMetadataError as exc:
+                raise SystemExit(f"Downloaded model failed VACE tensor metadata check: {exc}") from exc
+            print("Required VACE patch tensors verified.")
         temp = target.with_suffix(target.suffix + ".partial")
         shutil.copyfile(downloaded, temp)
         temp.replace(target)

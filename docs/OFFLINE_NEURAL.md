@@ -31,7 +31,7 @@ The earlier manual installation instructions below are optional.
    ```powershell
    .\.venv\Scripts\python.exe scripts\setup_cpu_neural.py --download --accept-license
    ```
-   Total download is about 5.3 GB; allow at least 12 GiB free disk for the download/cache. No paid API key is required. The script refuses changed hashes. Alternatively download the exact files listed by the script and verify the displayed hashes before placing them in `models/cpu_neural/weights/`.
+   Total download is about 5.4 GB; allow at least 12 GiB free disk for the download/cache. No paid API key is required. The script refuses changed hashes. Alternatively download the exact files listed by the script and verify the displayed hashes before placing them in `models/cpu_neural/weights/`.
 4. Close browsers, games, model servers and other high-memory applications. To start the studio:
    ```powershell
    .\.venv\Scripts\python.exe app.py
@@ -76,3 +76,19 @@ and then rerun the setup. Installation may require administrator approval.
 Other Windows statuses, including an illegal instruction or access violation,
 do not establish a missing Visual C++ dependency. Share the diagnostic text
 rather than downloading individual DLLs from unknown sources.
+
+
+### VACE patch-embedding compatibility (upgrading an early installation)
+
+If the earlier calcuis Q4_0 model failed with
+`vace_patch_embedding.weight not in model metadata`, use the updated installer.
+It downloads the 1.47 GB [Moonbox Wan2.1 VACE Q4_K_M checkpoint](https://huggingface.co/moonbox-dev/Wan2.1-VACE-1.3B-GGUF),
+whose publisher documents restoring the two 5-dimensional patch-embedding kernels
+and checking all tensor shapes against the original Wan weights. The publisher has
+not reported a video evaluation. AnimeForge verifies the published SHA-256 and
+checks both required patch tensor names/shapes locally before considering the model
+ready. This is a structural compatibility check, not proof of successful inference.
+
+The runtime, UMT5 encoder and VAE are reused; the old diffusion checkpoint is left
+untouched and is no longer selected. Stop an already running AnimeForge instance
+before updating and then rerun the normal setup script to install the replacement.
